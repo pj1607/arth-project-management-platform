@@ -61,7 +61,8 @@ def create_task(
         assignee_id=data.assignee_id,
         title=data.title,
         description=data.description,
-        priority=data.priority
+        priority=data.priority,
+        due_date=data.due_date,
     )
 
     db.add(task)

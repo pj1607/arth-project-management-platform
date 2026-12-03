@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -10,6 +10,7 @@ class TaskCreate(BaseModel):
     description: str | None = None
     priority: TaskPriority = TaskPriority.MEDIUM
     assignee_id: int | None = None
+    due_date: date | None = None
 
 
 class TaskUpdate(BaseModel):
@@ -17,6 +18,7 @@ class TaskUpdate(BaseModel):
     description: str | None = None
     priority: TaskPriority | None = None
     assignee_id: int | None = None
+    due_date: date | None = None
 
 
 class TaskResponse(BaseModel):
@@ -30,5 +32,6 @@ class TaskResponse(BaseModel):
     priority: TaskPriority
     created_at: datetime
     updated_at: datetime
+    due_date: date | None
 
     model_config = ConfigDict(from_attributes=True)

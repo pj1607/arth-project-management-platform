@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
+
 from app.core.dependencies import get_current_user
 from app.database.connection import get_db
 from app.models.user import User
@@ -17,7 +18,10 @@ from app.services.project_service import (
     update_project,
     delete_project,
 )
-from app.services.member_service import add_project_member
+from app.services.member_service import (
+    add_project_member,
+    remove_project_member,
+)
 
 
 router = APIRouter(
@@ -93,3 +97,21 @@ def add_member(
         project_id,
         str(data.email).lower(),
     )
+
+@router.delete(
+    "/{project_id}/members/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def remove_member(
+    project_id: int,
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    remove_project_member(
+        db,
+        current_user,
+        project_id,
+        user_id,
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

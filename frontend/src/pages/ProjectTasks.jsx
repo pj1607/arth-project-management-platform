@@ -22,12 +22,13 @@ export default function ProjectTasks() {
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
 
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    priority: "Medium",
-    assignee_id: "",
-  });
+const [form, setForm] = useState({
+  title: "",
+  description: "",
+  priority: "Medium",
+  assignee_id: "",
+  due_date: "",
+});
 
   const loadData = async () => {
     try {
@@ -68,20 +69,22 @@ export default function ProjectTasks() {
       setError("");
 
       await createTask(projectId, {
-        title: form.title,
-        description: form.description || null,
-        priority: form.priority,
-        assignee_id: form.assignee_id
-          ? Number(form.assignee_id)
-          : null,
-      });
+  title: form.title,
+  description: form.description || null,
+  priority: form.priority,
+  assignee_id: form.assignee_id
+    ? Number(form.assignee_id)
+    : null,
+  due_date: form.due_date || null,
+});
 
-      setForm({
-        title: "",
-        description: "",
-        priority: "Medium",
-        assignee_id: "",
-      });
+     setForm({
+  title: "",
+  description: "",
+  priority: "Medium",
+  assignee_id: "",
+  due_date: "",
+});
 
       await loadData();
     } catch (err) {
@@ -195,6 +198,14 @@ export default function ProjectTasks() {
                 }
                 className="border rounded-lg px-3 py-2"
               />
+              <input
+  type="date"
+  value={form.due_date}
+  onChange={(e) =>
+    setForm({ ...form, due_date: e.target.value })
+  }
+  className="border rounded-lg px-3 py-2"
+/>
             </div>
 
             <button
@@ -294,6 +305,9 @@ export default function ProjectTasks() {
                   Task #{task.id} · Assignee:{" "}
                   {task.assignee_id ?? "Unassigned"}
                 </p>
+                <p className="text-sm text-gray-600 mt-2">
+  Due: {task.due_date || "No due date"}
+</p>
               </Link>
             ))
           )}

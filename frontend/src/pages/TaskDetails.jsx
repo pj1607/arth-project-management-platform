@@ -14,12 +14,13 @@ export default function TaskDetails() {
   const navigate = useNavigate();
 
   const [task, setTask] = useState(null);
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    priority: "Medium",
-    assignee_id: "",
-  });
+ const [form, setForm] = useState({
+  title: "",
+  description: "",
+  priority: "Medium",
+  assignee_id: "",
+  due_date: "",
+});
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -35,11 +36,12 @@ export default function TaskDetails() {
       setTask(data);
 
       setForm({
-        title: data.title,
-        description: data.description || "",
-        priority: data.priority,
-        assignee_id: data.assignee_id ?? "",
-      });
+  title: data.title,
+  description: data.description || "",
+  priority: data.priority,
+  assignee_id: data.assignee_id ?? "",
+  due_date: data.due_date || "",
+});
     } catch (err) {
       setError(
         err.response?.data?.detail || "Unable to load task."
@@ -68,6 +70,7 @@ export default function TaskDetails() {
         assignee_id: form.assignee_id
           ? Number(form.assignee_id)
           : null,
+        due_date: form.due_date || null,
       });
 
       setTask(updated);
@@ -243,6 +246,19 @@ export default function TaskDetails() {
                   className="w-full border rounded-lg px-3 py-2"
                 />
               </div>
+              <div>
+  <label className="block text-sm font-medium mb-1">
+    Due Date
+  </label>
+  <input
+    type="date"
+    value={form.due_date}
+    onChange={(e) =>
+      setForm({ ...form, due_date: e.target.value })
+    }
+    className="border rounded-lg px-3 py-2 w-full"
+  />
+</div>
             </div>
 
             <button
@@ -259,6 +275,7 @@ export default function TaskDetails() {
             <div className="text-sm text-gray-500 space-y-1 mb-5">
               <p>Created by user: {task.creator_id}</p>
               <p>Assigned to: {task.assignee_id ?? "Nobody"}</p>
+                <p>Due Date: {task.due_date || "No due date"}</p>
               <p>Project ID: {task.project_id}</p>
             </div>
 

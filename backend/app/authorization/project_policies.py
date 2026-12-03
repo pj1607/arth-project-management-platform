@@ -59,3 +59,6 @@ def can_add_project_member(
     project: Project,
 ) -> bool:
     return project.owner_id == user_id
+
+def can_remove_project_member(user_id, project):
+    return project.owner_id == user_id

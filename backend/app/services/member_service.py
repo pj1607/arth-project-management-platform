@@ -68,3 +68,46 @@ def add_project_member(
     db.refresh(member)
 
     return member
+
+def remove_project_member(
+    db: Session,
+    requester: User,
+    project_id: int,
+    user_id: int,
+) -> None:
+    project = db.get(Project, project_id)
+
+    if not project:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Project not found",
+        )
+
+    authorize(
+        user_id=requester.id,
+        action="remove_project_member",
+        resource=project,
+        db=db,
+    )
+
+    if user_id == project.owner_id:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Project owner cannot be removed",
+        )
+
+    member = db.scalar(
+        select(ProjectMember).where(
+            ProjectMember.project_id == project_id,
+            ProjectMember.user_id == user_id,
+        )
+    )
+
+    if not member:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Project member not found",
+        )
+
+    db.delete(member)
+    db.commit()

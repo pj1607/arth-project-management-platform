@@ -8,6 +8,7 @@ from app.authorization.project_policies import (
     can_delete_project,
     can_create_task,
     can_add_project_member,
+     can_remove_project_member,
 )
 
 from app.authorization.task_policies import (
@@ -48,9 +49,11 @@ def authorize(
         allowed = can_delete_task(user_id, resource, db)
 
     elif action == "complete_task" and isinstance(resource, Task):
-        allowed = can_complete_task(resource)
+        allowed = can_complete_task(user_id, resource)
     elif action == "add_project_member" and isinstance(resource, Project):
         allowed = can_add_project_member(user_id, resource)
+    elif action == "remove_project_member" and isinstance(resource, Project):
+        allowed = can_remove_project_member(user_id, resource)
 
     if not allowed:
         raise HTTPException(

@@ -33,9 +33,9 @@ def can_delete_task(
     return project.owner_id == user_id
 
 
-def can_complete_task(task: Task) -> bool:
+def can_complete_task(user_id, task):
     return (
-        task.assignee_id is not None
+        task.assignee_id == user_id
         and bool(task.title.strip())
         and bool(task.description and task.description.strip())
     )
