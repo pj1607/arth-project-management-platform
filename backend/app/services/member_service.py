@@ -111,3 +111,44 @@ def remove_project_member(
 
     db.delete(member)
     db.commit()
+    
+def list_project_members(
+    db: Session,
+    requester: User,
+    project_id: int,
+) -> list[dict]:
+    project = db.get(Project, project_id)
+
+    if not project:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Project not found",
+        )
+
+    authorize(
+        user_id=requester.id,
+        action="view_project",
+        resource=project,
+        db=db,
+    )
+
+    statement = (
+        select(ProjectMember, User)
+        .join(User, User.id == ProjectMember.user_id)
+        .where(ProjectMember.project_id == project_id)
+        .order_by(ProjectMember.joined_at.asc())
+    )
+
+    rows = db.execute(statement).all()
+
+    return [
+        {
+            "id": member.id,
+            "project_id": member.project_id,
+            "user_id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "joined_at": member.joined_at,
+        }
+        for member, user in rows
+    ]
