@@ -10,7 +10,11 @@ from app.schemas.project import (
     ProjectResponse,
     ProjectUpdate,
 )
-from app.schemas.member import MemberCreate, MemberResponse
+from app.schemas.member import (
+    MemberCreate,
+    MemberResponse,
+    ProjectMemberListResponse,
+)
 from app.services.project_service import (
     create_project,
     list_projects,
@@ -21,6 +25,7 @@ from app.services.project_service import (
 from app.services.member_service import (
     add_project_member,
     remove_project_member,
+    list_project_members,
 )
 
 
@@ -79,6 +84,20 @@ def delete_existing_project(
     delete_project(db, current_user, project_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
+@router.get(
+    "/{project_id}/members",
+    response_model=list[ProjectMemberListResponse],
+)
+def get_project_members(
+    project_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return list_project_members(
+        db,
+        current_user,
+        project_id,
+    )
 
 @router.post(
     "/{project_id}/members",

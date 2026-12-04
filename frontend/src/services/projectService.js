@@ -35,3 +35,16 @@ export const addProjectMember = async (projectId, email) => {
   );
   return response.data;
 };
+
+export const getProjectMembers = async (projectId) => {
+  const response = await api.get(
+    `/api/projects/${projectId}/members`
+  );
+  return response.data;
+};
+
+export const removeProjectMember = async (projectId, userId) => {
+  await api.delete(
+    `/api/projects/${projectId}/members/${userId}`
+  );
+};
