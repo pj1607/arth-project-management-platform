@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -29,7 +28,8 @@ export default function TaskDetails() {
   const { taskId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-const [project, setProject] = useState(null);
+
+  const [project, setProject] = useState(null);
 
   const [task, setTask] = useState(null);
   const [form, setForm] = useState({
@@ -45,6 +45,7 @@ const [project, setProject] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const loadTask = async () => {
     try {
@@ -52,10 +53,10 @@ const [project, setProject] = useState(null);
       setError("");
 
       const data = await getTask(taskId);
-const projectData = await getProject(data.project_id);
+      const projectData = await getProject(data.project_id);
 
-setTask(data);
-setProject(projectData);
+      setTask(data);
+      setProject(projectData);
 
       setForm({
         title: data.title,
@@ -109,6 +110,7 @@ setProject(projectData);
         assignee_id: updated.assignee_id ?? "",
         due_date: updated.due_date || "",
       });
+
       setMessage("Task updated successfully.");
     } catch (err) {
       setError(err.response?.data?.detail || "Unable to update task.");
@@ -125,10 +127,12 @@ setProject(projectData);
 
       const updated = await completeTask(taskId);
       setTask(updated);
+
       setForm((previous) => ({
         ...previous,
         status: updated.status,
       }));
+
       setMessage("Task marked as completed.");
     } catch (err) {
       setError(err.response?.data?.detail || "Unable to complete task.");
@@ -138,10 +142,6 @@ setProject(projectData);
   };
 
   const handleDelete = async () => {
-    if (!window.confirm("Are you sure you want to delete this task?")) {
-      return;
-    }
-
     try {
       setSaving(true);
       setError("");
@@ -149,6 +149,7 @@ setProject(projectData);
       await deleteTask(taskId);
       navigate(`/projects/${task.project_id}/tasks`);
     } catch (err) {
+      setShowDeleteModal(false);
       setError(err.response?.data?.detail || "Unable to delete task.");
     } finally {
       setSaving(false);
@@ -179,13 +180,17 @@ setProject(projectData);
     }
   };
 
-  if (loading) {
-    const canCompleteTask =
-  task.assignee_id === user?.id && task.status !== "Completed";
+  // Task action permissions
+  const canCompleteTask =
+    task?.assignee_id === user?.id &&
+    task?.status !== "Completed";
 
-const canDeleteTask =
-  project?.owner_id === user?.id && task.status === "Todo";
-  return (
+  const canDeleteTask =
+    project?.owner_id === user?.id &&
+    task?.status === "Todo";
+
+  if (loading) {
+    return (
       <div className="flex min-h-screen items-center justify-center bg-[#fffafa]">
         <div className="text-center">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#BF3B50]/20 border-t-[#BF3B50]" />
@@ -202,12 +207,15 @@ const canDeleteTask =
       <div className="flex min-h-screen items-center justify-center bg-[#fffafa] p-6">
         <div className="max-w-md rounded-3xl border border-gray-100 bg-white p-8 text-center shadow-sm">
           <AlertCircle className="mx-auto text-[#BF3B50]" size={42} />
+
           <h2 className="mt-4 text-xl font-bold text-gray-900">
             Task not found
           </h2>
+
           <p className="mt-2 text-sm text-gray-500">
             {error || "Unable to find this task."}
           </p>
+
           <button
             onClick={() => navigate("/projects")}
             className="mt-6 rounded-xl bg-[#BF3B50] px-5 py-3 text-sm font-bold text-white hover:bg-[#a82e43]"
@@ -302,6 +310,7 @@ const canDeleteTask =
             >
               {task.status}
             </span>
+
             <span
               className={`rounded-full border px-3 py-2 text-xs font-bold ${getPriorityStyle(task.priority)}`}
             >
@@ -317,7 +326,9 @@ const canDeleteTask =
             className="mb-5 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
           >
             <AlertCircle size={18} className="mt-0.5 shrink-0" />
+
             <p className="flex-1">{error}</p>
+
             <button
               onClick={() => setError("")}
               aria-label="Dismiss error"
@@ -344,10 +355,12 @@ const canDeleteTask =
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#BF3B50]/10 text-[#BF3B50]">
               <ListTodo size={24} />
             </div>
+
             <div>
               <h2 className="text-xl font-extrabold text-gray-900">
                 Edit Task
               </h2>
+
               <p className="mt-1 text-sm text-gray-500">
                 Update task information and progress.
               </p>
@@ -363,6 +376,7 @@ const canDeleteTask =
               >
                 Task Title
               </label>
+
               <input
                 id="task-title"
                 required
@@ -384,6 +398,7 @@ const canDeleteTask =
               >
                 Description
               </label>
+
               <textarea
                 id="task-description"
                 rows={4}
@@ -406,6 +421,7 @@ const canDeleteTask =
                   <CheckCircle2 size={16} className="text-[#BF3B50]" />
                   Status
                 </label>
+
                 <select
                   id="task-status"
                   value={form.status}
@@ -428,6 +444,7 @@ const canDeleteTask =
                   <Flag size={16} className="text-[#BF3B50]" />
                   Priority
                 </label>
+
                 <select
                   id="task-priority"
                   value={form.priority}
@@ -451,6 +468,7 @@ const canDeleteTask =
                   <UserRound size={16} className="text-[#BF3B50]" />
                   Assignee User ID
                 </label>
+
                 <input
                   id="task-assignee"
                   type="number"
@@ -473,6 +491,7 @@ const canDeleteTask =
                   <CalendarDays size={16} className="text-[#BF3B50]" />
                   Due Date
                 </label>
+
                 <input
                   id="task-due-date"
                   type="date"
@@ -514,10 +533,12 @@ const canDeleteTask =
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#BF3B50]/10 text-[#BF3B50]">
               <ShieldCheck size={22} />
             </div>
+
             <div>
               <h2 className="text-lg font-extrabold text-gray-900">
                 Task Information
               </h2>
+
               <p className="text-sm text-gray-500">
                 Reference details for this task.
               </p>
@@ -529,6 +550,7 @@ const canDeleteTask =
               <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
                 Created By
               </p>
+
               <p className="mt-2 font-bold text-gray-800">
                 User #{task.creator_id}
               </p>
@@ -538,6 +560,7 @@ const canDeleteTask =
               <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
                 Assigned To
               </p>
+
               <p className="mt-2 font-bold text-gray-800">
                 {task.assignee_id
                   ? `User #${task.assignee_id}`
@@ -549,6 +572,7 @@ const canDeleteTask =
               <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
                 Due Date
               </p>
+
               <p className="mt-2 font-bold text-gray-800">
                 {task.due_date || "No due date"}
               </p>
@@ -558,6 +582,7 @@ const canDeleteTask =
               <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
                 Project
               </p>
+
               <p className="mt-2 inline-flex items-center gap-2 font-bold text-gray-800">
                 <FolderKanban size={16} className="text-[#BF3B50]" />
                 Project #{task.project_id}
@@ -571,6 +596,7 @@ const canDeleteTask =
           <h2 className="text-lg font-extrabold text-gray-900">
             Task Actions
           </h2>
+
           <p className="mt-1 text-sm text-gray-500">
             Actions depend on your role and the task's current status.
           </p>
@@ -587,14 +613,16 @@ const canDeleteTask =
               </button>
             )}
 
-           {canDeleteTask && ( <button
-              onClick={handleDelete}
-              disabled={saving}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-bold text-red-600 transition hover:-translate-y-0.5 hover:bg-red-100 disabled:opacity-50"
-            >
-              <Trash2 size={18} />
-              Delete Task
-            </button> )}
+            {canDeleteTask && (
+              <button
+                onClick={() => setShowDeleteModal(true)}
+                disabled={saving}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-bold text-red-600 transition hover:-translate-y-0.5 hover:bg-red-100 disabled:opacity-50"
+              >
+                <Trash2 size={18} />
+                Delete Task
+              </button>
+            )}
           </div>
         </section>
 
@@ -604,6 +632,52 @@ const canDeleteTask =
           Organize. Collaborate. Achieve.
         </footer>
       </main>
+
+      {/* Delete confirmation modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-modal-title"
+            className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl"
+          >
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+              <Trash2 size={26} />
+            </div>
+
+            <h2
+              id="delete-modal-title"
+              className="mt-5 text-center text-xl font-extrabold text-gray-900"
+            >
+              Delete this task?
+            </h2>
+
+            <p className="mt-3 text-center text-sm leading-6 text-gray-500">
+              Are you sure you want to delete this task? This action cannot be
+              undone.
+            </p>
+
+            <div className="mt-7 flex gap-3">
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                disabled={saving}
+                className="flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={handleDelete}
+                disabled={saving}
+                className="flex-1 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                {saving ? "Deleting..." : "Yes, Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
