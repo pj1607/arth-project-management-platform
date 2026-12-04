@@ -22,10 +22,14 @@ import {
   deleteTask,
   completeTask,
 } from "../services/taskService";
+import { useAuth } from "../context/AuthContext";
+import { getProject } from "../services/projectService";
 
 export default function TaskDetails() {
   const { taskId } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+const [project, setProject] = useState(null);
 
   const [task, setTask] = useState(null);
   const [form, setForm] = useState({
@@ -48,7 +52,10 @@ export default function TaskDetails() {
       setError("");
 
       const data = await getTask(taskId);
-      setTask(data);
+const projectData = await getProject(data.project_id);
+
+setTask(data);
+setProject(projectData);
 
       setForm({
         title: data.title,
@@ -173,7 +180,12 @@ export default function TaskDetails() {
   };
 
   if (loading) {
-    return (
+    const canCompleteTask =
+  task.assignee_id === user?.id && task.status !== "Completed";
+
+const canDeleteTask =
+  project?.owner_id === user?.id && task.status === "Todo";
+  return (
       <div className="flex min-h-screen items-center justify-center bg-[#fffafa]">
         <div className="text-center">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#BF3B50]/20 border-t-[#BF3B50]" />
@@ -560,11 +572,11 @@ export default function TaskDetails() {
             Task Actions
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Complete your task or remove it from the project.
+            Actions depend on your role and the task's current status.
           </p>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            {task.status !== "Completed" && (
+            {canCompleteTask && (
               <button
                 onClick={handleComplete}
                 disabled={saving}
@@ -575,14 +587,14 @@ export default function TaskDetails() {
               </button>
             )}
 
-            <button
+           {canDeleteTask && ( <button
               onClick={handleDelete}
               disabled={saving}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-bold text-red-600 transition hover:-translate-y-0.5 hover:bg-red-100 disabled:opacity-50"
             >
               <Trash2 size={18} />
               Delete Task
-            </button>
+            </button> )}
           </div>
         </section>
 
