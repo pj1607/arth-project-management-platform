@@ -10,8 +10,13 @@ import {
   Search,
   RefreshCw,
   Layers3,
+  Trash2,
 } from "lucide-react";
-import { getProjects, createProject } from "../services/projectService";
+import {
+  getProjects,
+  createProject,
+  deleteProject,
+} from "../services/projectService";
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
@@ -22,6 +27,10 @@ export default function Projects() {
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadProjects = async () => {
     try {
@@ -65,6 +74,29 @@ export default function Projects() {
       setError(err.response?.data?.detail || "Unable to create project.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedProject) return;
+
+    try {
+      setDeleting(true);
+      setError("");
+
+      await deleteProject(selectedProject.id);
+
+      setProjects((previous) =>
+        previous.filter((project) => project.id !== selectedProject.id)
+      );
+
+      setShowDeleteModal(false);
+      setSelectedProject(null);
+    } catch (err) {
+      setShowDeleteModal(false);
+      setError(err.response?.data?.detail || "Unable to delete project.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -421,9 +453,26 @@ export default function Projects() {
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#BF3B50]/10 text-[#BF3B50] transition duration-300 group-hover:rotate-6 group-hover:scale-110">
                       <FolderKanban size={23} />
                     </div>
-                    <span className="rounded-full bg-gray-50 px-3 py-1.5 text-[11px] font-bold text-gray-400">
-                      PROJECT #{project.id}
-                    </span>
+
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-gray-50 px-3 py-1.5 text-[11px] font-bold text-gray-400">
+                        PROJECT #{project.id}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedProject(project);
+                          setShowDeleteModal(true);
+                          setError("");
+                        }}
+                        aria-label={`Delete ${project.name}`}
+                        title="Delete project"
+                        className="rounded-lg border border-red-100 bg-red-50 p-2 text-red-500 transition hover:bg-red-100 hover:text-red-700"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </div>
 
                   <h3 className="break-words text-lg font-extrabold text-gray-900 transition group-hover:text-[#BF3B50]">
@@ -456,6 +505,79 @@ export default function Projects() {
           Organize. Collaborate. Achieve.
         </footer>
       </main>
+
+      {/* Delete confirmation modal */}
+      {showDeleteModal && selectedProject && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6 backdrop-blur-sm"
+          onClick={() => {
+            if (!deleting) {
+              setShowDeleteModal(false);
+              setSelectedProject(null);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-project-title"
+            className="projects-fade w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+              <Trash2 size={30} />
+            </div>
+
+            <h2
+              id="delete-project-title"
+              className="mt-5 text-center text-xl font-extrabold text-gray-900"
+            >
+              Delete this project?
+            </h2>
+
+            <p className="mt-3 text-center text-sm leading-6 text-gray-500">
+              Are you sure you want to delete{" "}
+              <span className="font-bold text-gray-800">
+                {selectedProject.name}
+              </span>
+              ? This action cannot be undone.
+            </p>
+
+            <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setSelectedProject(null);
+                }}
+                className="flex-1 rounded-xl border border-gray-200 px-5 py-3.5 text-sm font-bold text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleDelete}
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {deleting ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={17} />
+                    Yes, Delete
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
