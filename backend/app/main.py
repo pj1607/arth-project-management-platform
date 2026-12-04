@@ -19,7 +19,7 @@ app.add_middleware(
     "http://127.0.0.1:5173",
     "http://localhost:8080",
     "http://127.0.0.1:8080",
-    "https://arth-project-management-platform-ixs35mw9c.vercel.app"
+    "https://arth-project-management-platform-chi.vercel.app"
     
 ],
     allow_credentials=True,
