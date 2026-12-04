@@ -6,11 +6,17 @@ import {
   updateProject,
   deleteProject,
   addProjectMember,
+  getProjectMembers,
+removeProjectMember,
 } from "../services/projectService";
+import { useAuth } from "../context/AuthContext";
 
 export default function ProjectDetails() {
   const { projectId } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+const [members, setMembers] = useState([]);
+const [removingMemberId, setRemovingMemberId] = useState(null);
 
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -28,8 +34,12 @@ export default function ProjectDetails() {
       setLoading(true);
       setError("");
 
-      const data = await getProject(projectId);
+      const [data, memberData] = await Promise.all([
+  getProject(projectId),
+  getProjectMembers(projectId),
+]);
 
+setMembers(memberData);
       setProject(data);
       setName(data.name);
       setDescription(data.description || "");
@@ -77,6 +87,8 @@ export default function ProjectDetails() {
       setMessage("");
 
       await addProjectMember(projectId, email.trim());
+      const updatedMembers = await getProjectMembers(projectId);
+setMembers(updatedMembers);
 
       setEmail("");
       setMessage("Member added successfully.");
@@ -86,6 +98,33 @@ export default function ProjectDetails() {
       setSaving(false);
     }
   };
+  const handleRemoveMember = async (member) => {
+  const confirmed = window.confirm(
+    `Remove ${member.name} from this project?`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setRemovingMemberId(member.user_id);
+    setError("");
+    setMessage("");
+
+    await removeProjectMember(projectId, member.user_id);
+
+    setMembers((previous) =>
+      previous.filter((item) => item.user_id !== member.user_id)
+    );
+
+    setMessage("Member removed successfully.");
+  } catch (err) {
+    setError(
+      err.response?.data?.detail || "Unable to remove member."
+    );
+  } finally {
+    setRemovingMemberId(null);
+  }
+};
 
   const handleDelete = async () => {
     const confirmed = window.confirm(
@@ -384,6 +423,48 @@ export default function ProjectDetails() {
                   {saving ? "Please wait..." : "Add Team Member"}
                 </button>
               </form>
+              <div className="mt-6 border-t border-gray-100 pt-5">
+  <h3 className="mb-4 font-bold text-gray-900">
+    Project Members ({members.length})
+  </h3>
+
+  {members.length === 0 ? (
+    <p className="text-sm text-gray-500">
+      No team members have been added yet.
+    </p>
+  ) : (
+    <div className="space-y-3">
+      {members.map((member) => (
+        <div
+          key={member.user_id}
+          className="flex items-center justify-between gap-3 rounded-xl bg-gray-50 p-4"
+        >
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-gray-800">
+              {member.name}
+            </p>
+            <p className="truncate text-xs text-gray-500">
+              {member.email}
+            </p>
+          </div>
+
+          {project.owner_id === user?.id && (
+            <button
+              type="button"
+              onClick={() => handleRemoveMember(member)}
+              disabled={removingMemberId === member.user_id}
+              className="shrink-0 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+            >
+              {removingMemberId === member.user_id
+                ? "Removing..."
+                : "Remove"}
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+</div>
 
               <div className="mt-5 rounded-xl bg-[#BF3B50]/[0.05] p-4">
                 <p className="text-xs leading-6 text-gray-600">
