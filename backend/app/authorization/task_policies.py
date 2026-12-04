@@ -23,13 +23,6 @@ def can_delete_task(
 
     project = db.get(Project, task.project_id)
 
-    print("========== DELETE DEBUG ==========")
-    print("Logged-in user ID:", user_id)
-    print("Project owner ID:", project.owner_id if project else None)
-    print("Task creator ID:", task.creator_id)
-    print("Task status:", task.status)
-    print("==================================")
-
     if not project:
         return False
 
