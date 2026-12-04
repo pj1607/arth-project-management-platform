@@ -17,6 +17,7 @@ export default function TaskDetails() {
  const [form, setForm] = useState({
   title: "",
   description: "",
+  status: "Todo",
   priority: "Medium",
   assignee_id: "",
   due_date: "",
@@ -38,6 +39,7 @@ export default function TaskDetails() {
       setForm({
   title: data.title,
   description: data.description || "",
+  status: data.status,
   priority: data.priority,
   assignee_id: data.assignee_id ?? "",
   due_date: data.due_date || "",
@@ -66,6 +68,7 @@ export default function TaskDetails() {
       const updated = await updateTask(taskId, {
         title: form.title,
         description: form.description || null,
+        status: form.status,
         priority: form.priority,
         assignee_id: form.assignee_id
           ? Number(form.assignee_id)
@@ -231,6 +234,22 @@ export default function TaskDetails() {
                   <option value="High">High</option>
                 </select>
               </div>
+              <div>
+  <label className="block text-sm font-medium mb-1">
+    Status
+  </label>
+  <select
+    value={form.status}
+    onChange={(e) =>
+      setForm({ ...form, status: e.target.value })
+    }
+    className="w-full border rounded-lg px-3 py-2"
+  >
+    <option value="Todo">Todo</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Completed">Completed</option>
+  </select>
+</div>
 
               <div>
                 <label className="block text-sm font-medium mb-1">

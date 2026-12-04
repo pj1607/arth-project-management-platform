@@ -16,6 +16,7 @@ class TaskCreate(BaseModel):
 class TaskUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=2, max_length=200)
     description: str | None = None
+    status: TaskStatus | None = None
     priority: TaskPriority | None = None
     assignee_id: int | None = None
     due_date: date | None = None
