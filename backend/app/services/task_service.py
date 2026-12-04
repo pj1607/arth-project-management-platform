@@ -144,6 +144,8 @@ def update_task(
         raise HTTPException(status_code=404, detail="Project not found")
 
     update_data = data.model_dump(exclude_unset=True)
+    if update_data.get("status") == TaskStatus.COMPLETED:
+        authorize(user.id, "complete_task", task, db)
 
     if "assignee_id" in update_data:
         validate_assignee(db, project, update_data["assignee_id"])
