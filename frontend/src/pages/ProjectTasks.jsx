@@ -32,6 +32,10 @@ export default function ProjectTasks() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
+  const [hasNextPage, setHasNextPage] = useState(false);
+
+  const [currentPage, setCurrentPage] = useState(1);
+const pageSize = 10;
 
   const [form, setForm] = useState({
     title: "",
@@ -52,13 +56,15 @@ export default function ProjectTasks() {
           search: search || undefined,
           status: status || undefined,
           priority: priority || undefined,
-          skip: 0,
-          limit: 100,
+          skip: (currentPage - 1) * pageSize,
+limit: pageSize + 1,
         }),
       ]);
 
       setProject(projectData);
-      setTasks(taskData);
+      setTasks(taskData.slice(0, pageSize));
+setHasNextPage(taskData.length > pageSize);
+
     } catch (err) {
       setError(err.response?.data?.detail || "Unable to load project tasks.");
     } finally {
@@ -67,8 +73,8 @@ export default function ProjectTasks() {
   };
 
   useEffect(() => {
-    loadData();
-  }, [projectId, search, status, priority]);
+  loadData();
+}, [projectId, search, status, priority, currentPage]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -490,7 +496,10 @@ export default function ProjectTasks() {
               <input
                 placeholder="Search tasks..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+  setSearch(e.target.value);
+  setCurrentPage(1);
+}}
                 aria-label="Search tasks"
                 className="w-full rounded-xl border border-gray-200 bg-gray-50/70 py-3 pl-10 pr-3 text-sm outline-none transition focus:border-[#BF3B50] focus:bg-white focus:ring-4 focus:ring-[#BF3B50]/10"
               />
@@ -498,7 +507,10 @@ export default function ProjectTasks() {
 
             <select
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(e) => {
+  setStatus(e.target.value);
+  setCurrentPage(1);
+}}
               aria-label="Filter by status"
               className="rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-3 text-sm outline-none transition focus:border-[#BF3B50] focus:ring-4 focus:ring-[#BF3B50]/10"
             >
@@ -510,7 +522,10 @@ export default function ProjectTasks() {
 
             <select
               value={priority}
-              onChange={(e) => setPriority(e.target.value)}
+              onChange={(e) => {
+  setPriority(e.target.value);
+  setCurrentPage(1);
+}}
               aria-label="Filter by priority"
               className="rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-3 text-sm outline-none transition focus:border-[#BF3B50] focus:ring-4 focus:ring-[#BF3B50]/10"
             >
@@ -644,7 +659,29 @@ export default function ProjectTasks() {
             ))}
           </div>
         )}
+        {!loading && tasks.length > 0 && (
+          <div className="mt-8 flex items-center justify-center gap-4">
+            <button
+              onClick={() => setCurrentPage((page) => page - 1)}
+              disabled={currentPage === 1 || loading}
+              className="rounded-xl border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Previous
+            </button>
 
+            <span className="text-sm font-semibold text-gray-500">
+              Page {currentPage}
+            </span>
+
+            <button
+              onClick={() => setCurrentPage((page) => page + 1)}
+              disabled={!hasNextPage || loading}
+              className="rounded-xl bg-[#BF3B50] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#a82e43] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        )}
         <footer className="mt-14 border-t border-[#BF3B50]/10 py-6 text-center text-xs text-gray-400">
           © {new Date().getFullYear()} ARTH Project Management Platform
           <span className="mx-2 text-[#BF3B50]">•</span>
